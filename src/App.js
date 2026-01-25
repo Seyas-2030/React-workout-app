@@ -23,6 +23,15 @@ function App() {
     localStorage.setItem('exercises', JSON.stringify(exercises));
   }, [exercises]);
 
+  useEffect(() => {
+    if (formData.startTime && formData.endTime) {
+      const start = new Date(`2000-01-01T${formData.startTime}`);
+      const end = new Date(`2000-01-01T${formData.endTime}`);
+      const diff = (end - start) / 1000 / 60;
+      setFormData(prev => ({ ...prev, minutes: diff > 0 ? diff : 0 }));
+    }
+  }, [formData.startTime, formData.endTime]);
+
   const handleSubmit = () => {
     if (!formData.type || !formData.date || !formData.startTime || !formData.endTime) {
       alert('الرجاء ملء جميع الحقول');
@@ -47,19 +56,6 @@ function App() {
   const deleteExercise = (id) => {
     setExercises(exercises.filter(ex => ex.id !== id));
   };
-
-  const calculateMinutes = () => {
-    if (formData.startTime && formData.endTime) {
-      const start = new Date(`2000-01-01T${formData.startTime}`);
-      const end = new Date(`2000-01-01T${formData.endTime}`);
-      const diff = (end - start) / 1000 / 60;
-      setFormData({ ...formData, minutes: diff > 0 ? diff : 0 });
-    }
-  };
-
-  useEffect(() => {
-    calculateMinutes();
-  }, [formData.startTime, formData.endTime]);
 
   const completedExercises = exercises.length;
   const totalMinutes = exercises.reduce((sum, ex) => sum + ex.minutes, 0);
